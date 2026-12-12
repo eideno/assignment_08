@@ -1,12 +1,17 @@
-Write your reflection here.
+Comparing the **choropleth** maps for this project showed me that where members live does not equal where they actually buy coffee.
+ Each member received a home and work ZIP through a **spatial join** using **point-in-polygon** matching, and while Clay (13041) had the highest number of registered members at 745, 
+ workday visits anchored to a member's work ZIP rather than their home ZIP. Because Clay residents commute, their coffee visits count toward where they work, 
+ and while downtown ZIPs (13202 and 13210) anchored the most visits, they are already served within 2.5 km of an existing shop and score 0. 
+ That left Carrier Circle (13057) as the top site score because it had strong unserved demand with no existing shop nearby and no rival within 2.5 km to halve the score.
 
-See reflection.md for what makes a good reflection — be specific, use the
-terminology from this assignment (heatmap, violin plot, interactive chart, hover,
-Folium marker, popup, choropleth, GeoJSON, polygon, spatial join,
-point-in-polygon, coordinate reference system, projection, centroid, haversine
-distance, feature engineering, rule-based classification, validation set,
-agreement, anchor, site score), and make it actionable.
+At the same time, this dataset has clear blind spots since it only captures existing members who already travel to our three downtown shops. 
+ Because of this selection bias, we cannot see untapped demand from Clay residents who skip the drive downtown or buy from local competitors, even though some might become regulars if a shop opened closer to home.
+ To investigate that data gap directly, one concrete next step would be surveying Clay-based members or pulling local foot-traffic and non-member data for Clay.
 
-Two questions to answer along the way:
-- Why does the "where members live" map point to the wrong place?
-- What can't this data tell you? (Think about the members who live in Clay.)
+Building the visit classifier also highlighted why spatial context matters alongside timestamps.
+ A rule-based classifier using only the time of day reached about 76% agreement with the survey as our validation set, 
+ whereas adding distance features like `d_work`, `d_home`, and `detour` lifted agreement to 88% because an 8:00 AM stop could belong either to someone commuting to work or someone near home. 
+ Even with distance features, "during work" was one of the weakest reasons at 80% and was most often confused with "on the way to work"—likely visits around 9:00 to 10:00 AM 
+ sitting right near the `WORK_STARTS_BY` cutoff—so I would test shifting that cutoff to 9.5 and rescoring. 
+ Finally, I still want more practice with coordinate reference systems—specifically why we project geometries to `EPSG:32618` before computing centroids so measurements use meters
+ rather than distorted degrees—and plan to build a small script on a synthetic `GeoDataFrame` to compare centroid outputs before and after reprojection.
